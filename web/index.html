@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cohere Transcribe Nano - in your browser</title>
+<style>
+  :root { --bg:#0b0d12; --card:#141822; --text:#e8ecf3; --dim:#9aa3b2; --sky:#5cc8ff; --green:#5ce08a;
+          --amber:#ffb347; --pink:#ff6bb5; --violet:#b48cff; --red:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; color: var(--sky); }
+  .lede { color: var(--dim); margin: 0 0 20px; }
+  .card { background: var(--card); border: 2px solid var(--c, #2a3040); border-radius: 10px; padding: 14px 16px; margin: 12px 0; }
+  .card h2 { margin: 0 0 8px; font-size: 1.05rem; color: var(--c); }
+  .step1 { --c: var(--green); } .step2 { --c: var(--amber); } .step3 { --c: var(--pink); } .facts { --c: var(--violet); }
+  button { font: inherit; font-weight: 600; padding: 12px 16px; border-radius: 8px; border: 2px solid var(--c);
+           background: transparent; color: var(--c); cursor: pointer; min-height: 48px; margin: 4px 8px 4px 0; }
+  button:disabled { opacity: .4; cursor: default; }
+  button.rec { --c: var(--red); }
+  progress { width: 100%; height: 14px; accent-color: var(--amber); }
+  .note { color: var(--dim); font-size: .9rem; }
+  .num { color: #fff; font-weight: 700; }
+  #out { white-space: pre-wrap; min-height: 3em; font-size: 1.05rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  td, th { text-align: left; padding: 4px 8px 4px 0; border-bottom: 1px solid #222838; }
+  th { color: var(--dim); font-weight: 500; }
+  a { color: var(--sky); }
+  a.gh { display: inline-block; font-weight: 700; padding: 10px 14px; border: 2px solid var(--sky); border-radius: 8px; text-decoration: none; word-break: break-all; }
+  .bad { color: var(--red); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎙️ Cohere Transcribe Nano, in your browser</h1>
+  <p class="lede">Speech to text that runs on <b>this device</b>. Your voice never leaves it: the model is
+    downloaded once, and everything after that happens here.
+    <a href="https://github.com/icemunk/cohere-nano-android">Put it in your own app →</a></p>
+
+  <section class="card step1">
+    <h2>① Get the model <span class="note">- 504 MB, once</span></h2>
+    <p class="note">Cohere Transcribe 2.0 Nano, 8-bit (Q8_0), from Hugging Face. Kept by your browser, so the next
+      visit starts at once. Best on Wi-Fi.</p>
+    <button id="get">⬇️ Download and load</button>
+    <progress id="bar" max="1" value="0" hidden></progress>
+    <div id="getNote" class="note"></div>
+  </section>
+
+  <section class="card step2">
+    <h2>② Speak, or choose a recording</h2>
+    <button id="rec" class="rec" disabled>⏺ Record</button>
+    <label><button id="pick" disabled>📂 Audio file</button></label>
+    <input id="file" type="file" accept="audio/*" hidden>
+    <div id="recNote" class="note"></div>
+  </section>
+
+  <section class="card step3">
+    <h2>③ What it heard</h2>
+    <div id="out" class="note">Nothing yet.</div>
+    <div id="speed" class="note"></div>
+  </section>
+
+  <section class="card facts">
+    <h2>📊 On a phone, natively</h2>
+    <p class="note">The browser runs the same engine (<a href="https://github.com/CrispStrobe/CrispASR">CrispASR</a>,
+      built on ggml) compiled to WebAssembly - slower than the Android build, which uses the phone's 8-bit
+      instructions directly. Measured on a OnePlus 10T (Snapdragon 8+ Gen 1):</p>
+    <table>
+      <tr><th>Engine build</th><th>49 s of speech</th></tr>
+      <tr><td>Published CrispASR build</td><td><span class="num">9.9</span> s</td></tr>
+      <tr><td>int8 + KleidiAI build (this project)</td><td><span class="num">4.1</span> s</td></tr>
+    </table>
+    <p class="note">Faster still in an app. Everything to put it in your own Android app - the engine
+      ready to download, the Kotlin code for live dictation, the measurements - is free on GitHub:</p>
+    <p><a class="gh" href="https://github.com/icemunk/cohere-nano-android">📦 github.com/icemunk/cohere-nano-android</a></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

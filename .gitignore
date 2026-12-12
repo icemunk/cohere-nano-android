@@ -1,0 +1,14 @@
+.gradle/
+/build/
+nano/build/
+out/
+*.so
+*.gguf
+*.wav
+*.m4a
+local.properties
+.idea/
+web/engine/
+sample/engines-assets/
+sample/build/
+.wrangler/

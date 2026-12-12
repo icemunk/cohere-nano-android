@@ -1,0 +1,6 @@
+# Cloudflare Pages: cross-origin isolation, so the engine can use several threads
+# (SharedArrayBuffer). The model is fetched from Hugging Face with CORS, which
+# require-corp allows.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
