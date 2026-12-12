@@ -31,7 +31,8 @@ import kotlin.concurrent.thread
  *   adb push a.wav /data/local/tmp/ && adb shell run-as cohere.nano.sample cp /data/local/tmp/a.wav files/
  *   adb shell am start -n cohere.nano.sample/.MainActivity --es wav /data/data/cohere.nano.sample/files/a.wav
  * transcribes that 16 kHz mono 16-bit WAV the same way and logs the text under the tag NanoSample
- * (adb logcat -s NanoSample).
+ * (adb logcat -s NanoSample). On a fresh install, --ez download true starts the model download
+ * without a tap; add --es wav as well to hear the file once it is in.
  */
 class MainActivity : Activity() {
 
@@ -63,18 +64,27 @@ class MainActivity : Activity() {
             bar.visibility = View.VISIBLE
             thread(name = "download") {
                 try {
+                    val t = System.currentTimeMillis()
+                    var shownMb = -1L
                     Setup.downloadModel(this) { got ->
-                        runOnUiThread {
-                            bar.progress = (got * 1000 / Setup.MODEL_BYTES).toInt()
-                            status.text = "Downloading: ${got / 1_000_000} of ${Setup.MODEL_BYTES / 1_000_000} MB"
+                        val mb = got / 1_000_000
+                        if (mb != shownMb) { // once a megabyte, not once a read
+                            shownMb = mb
+                            runOnUiThread {
+                                bar.progress = (got * 1000 / Setup.MODEL_BYTES).toInt()
+                                status.text = "Downloading: $mb of ${Setup.MODEL_BYTES / 1_000_000} MB"
+                            }
                         }
                     }
+                    Log.i(TAG, "model downloaded in ${(System.currentTimeMillis() - t) / 1000} s")
                     runOnUiThread { bar.visibility = View.GONE; getModel.visibility = View.GONE; openNano() }
                 } catch (e: Exception) {
+                    Log.e(TAG, "download failed", e)
                     runOnUiThread { status.text = "Could not download: ${e.message}"; getModel.isEnabled = true }
                 }
             }
         }
+        if (intent.getBooleanExtra("download", false)) getModel.performClick() // tests: --ez download true
     }
 
     private fun openNano() {

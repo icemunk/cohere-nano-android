@@ -15,17 +15,20 @@ It is four short files you can read in a few minutes and copy into your own app:
 
 ## Build it
 
-1. Get the two engines: unzip `cohere-nano-engine-arm64-fast.zip` into
-   `sample/engines/fast/` and `cohere-nano-engine-arm64-any.zip` into
-   `sample/engines/any/` (from this repo's Releases), or build them:
-   ```bash
-   NDK=~/android-ndk-r27c OUT=sample/engines/fast bash scripts/build_android.sh
-   NDK=~/android-ndk-r27c OUT=sample/engines/any ARCH=armv8-a KLEIDIAI=OFF BUILD_DIR=build-any bash scripts/build_android.sh
-   ```
-2. Build and install (JDK 17 or later, Android SDK 36):
-   ```bash
-   ./gradlew :sample:installDebug
-   ```
+JDK 17 or later and the Android SDK (platform 36):
+
+```bash
+./gradlew :sample:installDebug
+```
+
+The first build fetches the two engines from this repo's release v1.0 and checks
+their SHA-256 sums. To use your own builds instead, put them in `sample/engines/fast/`
+and `sample/engines/any/` first:
+
+```bash
+NDK=~/android-ndk-r27c OUT=sample/engines/fast bash scripts/build_android.sh
+NDK=~/android-ndk-r27c OUT=sample/engines/any ARCH=armv8-a KLEIDIAI=OFF BUILD_DIR=build-any bash scripts/build_android.sh
+```
 
 Both engines go in the APK (53 MB in all) so one APK runs on every 64-bit Android
 phone; the app keeps only the one it uses. To ship only one, delete the other folder
