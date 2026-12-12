@@ -16,7 +16,8 @@ Needs: JDK 17 or later, the Android SDK with platform 36 (`ANDROID_HOME`, or
 ```
 
 Open **Nano Recorder** on the phone, tap **Get the model** (504 MB from Hugging Face,
-once), then **Record**. Nothing else to set up: the app picks the engine the phone's
+once), then **Record**. The button above it switches between live words (the default)
+and stretches (the most accurate). Nothing else to set up: the app picks the engine the phone's
 CPU can run and keeps the model in its own files.
 
 ## 2. Check it works, without talking to it
@@ -27,6 +28,7 @@ adb logcat -s NanoSample                                                    # "m
 curl -L -o jfk.wav https://raw.githubusercontent.com/CrispStrobe/CrispASR/v0.8.59/samples/jfk.wav
 adb push jfk.wav /data/local/tmp/ && adb shell run-as cohere.nano.sample cp /data/local/tmp/jfk.wav files/
 adb shell am start -S -n cohere.nano.sample/.MainActivity --es wav /data/data/cohere.nano.sample/files/jfk.wav
+# add --es mode live or --es mode stretches to pick the mode
 adb logcat -d -s NanoSample   # text: And so, my fellow Americans, ask not what your country can do for you, ask what you can do for your country.
 ```
 
@@ -46,9 +48,11 @@ Copy what the sample does; each piece is short.
 | Accuracy | `Dictation.feed`, `hear` | Feed `Windows` and hear each stretch it hands out: Nano is most accurate on stretches of at most 30 s cut at a pause. Drop `Seams.isSilencePhrase` results, join with `Seams.join`. Never send Nano a whole long recording in one call. |
 | Threads | `Dictation` | One session, one thread: every `transcribe` call on the same worker. |
 
-Words while the speaker is still talking (rather than per stretch) are `LiveTranscript`;
-it needs a voice detector in front (Silero VAD through sherpa-onnx works well). See
-the README and docs/HOW_IT_WORKS.md.
+Words while the speaker is still talking: copy `LiveDictation.kt`, the sample's live
+mode. It puts the Silero voice detector (sherpa-onnx, fetched by the sample's build)
+in front of `LiveTranscript`; keep its settings (threshold 0.35, 0.5 s of silence,
+a hearing at each pause and every 3 s of talk, closed speech handed over with its
+pauses in). docs/HOW_IT_WORKS.md says why each one is what it is.
 
 ## What the numbers are
 

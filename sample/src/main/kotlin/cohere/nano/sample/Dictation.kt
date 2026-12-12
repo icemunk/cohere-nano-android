@@ -11,7 +11,7 @@ import cohere.nano.Windows
 import java.util.concurrent.Executors
 
 /**
- * One dictation: the microphone at 16 kHz, cut into stretches of up to 30 s at
+ * Stretches mode, the most accurate: the microphone at 16 kHz, cut into stretches of up to 30 s at
  * pauses as it records (Windows), each stretch heard by Nano on one worker thread
  * while the speaker goes on, and the pieces joined with the seam rules (Seams).
  * At the stop only the last stretch is left to hear.
@@ -22,7 +22,7 @@ import java.util.concurrent.Executors
 class Dictation(
     private val nano: Long,
     private val onText: (text: String, done: Boolean, stats: String) -> Unit,
-) {
+) : Session {
     private val worker = Executors.newSingleThreadExecutor()
     private val windows = Windows()
     private val pieces = ArrayList<String>()
@@ -32,7 +32,7 @@ class Dictation(
     @Volatile private var samples = 0L
 
     @SuppressLint("MissingPermission") // the activity asks for the microphone first
-    fun start() {
+    override fun start() {
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         val rec = AudioRecord(
             MediaRecorder.AudioSource.VOICE_RECOGNITION, RATE,
@@ -55,14 +55,14 @@ class Dictation(
     }
 
     /** Stops the microphone and hears what is left. [onText] is called with done = true. */
-    fun stop() {
+    override fun stop() {
         recording = false
         thread?.join()
         finish()
     }
 
     /** The same path for samples that are already recorded (a test file). */
-    fun hearAll(pcm: FloatArray) {
+    override fun hearAll(pcm: FloatArray) {
         var at = 0
         while (at < pcm.size) {
             val n = minOf(RATE / 10, pcm.size - at)

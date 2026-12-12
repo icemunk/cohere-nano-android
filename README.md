@@ -24,7 +24,7 @@ Using a coding agent? Point it at [AGENTS.md](AGENTS.md): the exact steps to a w
 | You want | Do this |
 |---|---|
 | **To try it, on any phone** (Android, iPhone) or computer | Open **https://nano.rnsu.net** in the browser. It downloads the model once (504 MB, best on Wi-Fi), then transcribes what you record, on the phone itself. Nothing to install, nothing uploaded. |
-| **A working app to start from** | [`sample/`](sample/): Nano Recorder, one screen, four short files. `./gradlew :sample:installDebug`, then tap Record, talk, tap Stop, read the text. The build fetches the engines; the app picks the right one for the phone and fetches the model itself. |
+| **A working app to start from** | [`sample/`](sample/): Nano Recorder, one screen, a few short files. `./gradlew :sample:installDebug`, then tap Record, talk, tap Stop, read the text. Live mode shows the words while you speak and goes back over them; stretches mode is the most accurate. The build fetches the engines; the app picks the right one for the phone and fetches the model itself. |
 | **It in your Android app** | Download the engine from [Releases](https://github.com/icemunk/cohere-nano-android/releases/latest) (no build needed), the model from Hugging Face, and copy four Kotlin files: [Use it](#use-it) below. |
 | **To build it yourself** | `scripts/build_android.sh` (Android) or `scripts/build_web.sh` (browser), both pinned to the same CrispASR commit. |
 

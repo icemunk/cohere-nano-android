@@ -12,3 +12,4 @@ web/engine/
 sample/engines-assets/
 sample/build/
 .wrangler/
+sample/libs/

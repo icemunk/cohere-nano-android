@@ -24,14 +24,19 @@ import java.io.File
 import kotlin.concurrent.thread
 
 /**
- * One screen: get the model, then tap to record and tap to stop. The text appears
- * stretch by stretch while you talk, and whole a moment after you stop.
+ * One screen: get the model, then tap to record and tap to stop. Two modes, chosen
+ * with the mode button and remembered:
+ *  - Live words (LiveDictation): the text appears while you speak and Nano goes back
+ *    over it; done 1-2 s after you stop.
+ *  - Stretches (Dictation): the text appears at each pause, in stretches of up to 30 s;
+ *    the most accurate.
  *
  * For a test without the microphone:
  *   adb push a.wav /data/local/tmp/ && adb shell run-as cohere.nano.sample cp /data/local/tmp/a.wav files/
  *   adb shell am start -n cohere.nano.sample/.MainActivity --es wav /data/data/cohere.nano.sample/files/a.wav
  * transcribes that 16 kHz mono 16-bit WAV the same way and logs the text under the tag NanoSample
- * (adb logcat -s NanoSample). On a fresh install, --ez download true starts the model download
+ * (adb logcat -s NanoSample); --es mode live or --es mode stretches picks the mode (a file is
+ * fed at the pace of speech in live mode, so it takes as long as the recording). On a fresh install, --ez download true starts the model download
  * without a tap; add --es wav as well to hear the file once it is in.
  */
 class MainActivity : Activity() {
@@ -43,14 +48,20 @@ class MainActivity : Activity() {
     private lateinit var text: TextView
     private lateinit var stats: TextView
     private lateinit var copy: Button
+    private lateinit var modeButton: Button
+    private lateinit var modeNote: TextView
 
     private var nano = 0L
-    private var dictation: Dictation? = null
+    private var dictation: Session? = null
+    private var live = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         buildScreen()
+        live = intent.getStringExtra("mode")?.let { it != "stretches" }
+            ?: getPreferences(MODE_PRIVATE).getBoolean("live", true)
+        showMode()
         if (Setup.hasModel(this)) openNano() else showGetModel()
     }
 
@@ -124,7 +135,8 @@ class MainActivity : Activity() {
         }
         text.text = ""
         stats.text = "Listening…"
-        dictation = Dictation(nano, ::show).also { it.start() }
+        dictation = newSession().also { it.start() }
+        modeButton.isEnabled = false
         record.text = "⏹  Stop"
         style(record, RED_SOFT)
     }
@@ -137,6 +149,7 @@ class MainActivity : Activity() {
             Log.i(TAG, "stats: $line")
             dictation = null
             record.isEnabled = true
+            modeButton.isEnabled = true
             record.text = "⏺  Record"
             style(record, RED)
             copy.visibility = if (words.isEmpty()) View.GONE else View.VISIBLE
@@ -153,7 +166,23 @@ class MainActivity : Activity() {
                 runOnUiThread { stats.text = "Could not read ${file.path}: ${e.message}"; record.isEnabled = true }
                 return@thread
             }
-            Dictation(nano, ::show).also { dictation = it }.hearAll(pcm)
+            runOnUiThread { modeButton.isEnabled = false }
+            newSession().also { dictation = it }.hearAll(pcm)
+        }
+    }
+
+    private fun newSession(): Session =
+        if (live) LiveDictation(nano, assets, ::show) else Dictation(nano, ::show)
+
+    private fun showMode() {
+        if (live) {
+            modeButton.text = "⚡  Live words  ·  tap to change"
+            style(modeButton, AMBER)
+            modeNote.text = "Words appear as you speak; Nano goes back over them as you go. Done a second or two after you stop."
+        } else {
+            modeButton.text = "🎯  Stretches  ·  tap to change"
+            style(modeButton, GREEN)
+            modeNote.text = "Text appears at each pause, up to 30 s at a time. The most accurate; at the stop the last stretch is heard."
         }
     }
 
@@ -185,6 +214,15 @@ class MainActivity : Activity() {
         column.addView(bar)
         getModel = button("⬇️  Get the model (504 MB)", AMBER).apply { visibility = View.GONE }
         column.addView(getModel, gap())
+        modeButton = button("", AMBER).apply {
+            setOnClickListener {
+                live = !live
+                getPreferences(MODE_PRIVATE).edit().putBoolean("live", live).apply()
+                showMode()
+            }
+        }
+        column.addView(modeButton, gap())
+        modeNote = label("", DIM, 13f).also { column.addView(it) }
         record = button("⏺  Record", RED).apply { isEnabled = false; setOnClickListener { toggle() } }
         column.addView(record, gap())
         stats = label("", VIOLET, 13f).also { column.addView(it, gap()) }
