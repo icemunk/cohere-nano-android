@@ -1,6 +1,8 @@
 // The sample app: record, and see the text. Plain Android SDK, no other libraries.
 // The engine libraries are not in git; the first build fetches them (below).
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.net.URI
+import java.security.MessageDigest
 
 plugins {
     id("com.android.application")
@@ -52,8 +54,8 @@ val fetchEngines = tasks.register("fetchEngines") {
             zip.parentFile.mkdirs()
             val url = "$base/cohere-nano-engine-arm64-$which.zip"
             logger.lifecycle("fetching the $which engine: $url")
-            java.net.URI(url).toURL().openStream().use { input -> zip.outputStream().use { input.copyTo(it) } }
-            val got = java.security.MessageDigest.getInstance("SHA-256").digest(zip.readBytes())
+            URI(url).toURL().openStream().use { input -> zip.outputStream().use { input.copyTo(it) } }
+            val got = MessageDigest.getInstance("SHA-256").digest(zip.readBytes())
                 .joinToString("") { "%02x".format(it) }
             check(got == sum) { "$url: SHA-256 is $got, expected $sum - not used" }
             project.copy { from(project.zipTree(zip)); into(dir) }
